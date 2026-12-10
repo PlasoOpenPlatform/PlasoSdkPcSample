@@ -3,24 +3,26 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>PC 课堂接入 · 伯索 SDK 示例</title>
+    <title>PC 接入 · 伯索 SDK 示例</title>
     <link rel="stylesheet" href="./common/demo.css">
 </head>
 <body>
 <main class="wrap">
     <header class="mast"><strong>伯索开放平台</strong><a href="https://open.plaso.cn/">开发文档 ↗</a></header>
-    <h1>PC 课堂 SDK 示例</h1>
-    <p class="intro">使用业务后端签发的 query 体验课堂和回放，或在 Electron 中录制微课。</p>
+    <h1>伯索 PC SDK 示例</h1>
+    <p class="intro">云学堂模块化SDK 使用用户访问 Token，课堂直入和历史回放使用签名 query。</p>
     <section><h2>浏览器示例</h2><div class="cards">
-        <a class="card" href="live/web/live.html"><strong>学生上课</strong><span>实时与极速课堂、资料中心、预解析课件</span></a>
-        <a class="card" href="monitor/monitor.html"><strong>监课</strong><span>旁观课堂，查看板书与音视频</span></a>
+        <a class="card" href="client-sdk/index.html"><strong>云学堂模块化SDK</strong><span>打开作业、课堂列表和资料中心</span></a>
+        <a class="card" href="live/web/live.html"><strong>Web 课堂SDK · 学生上课</strong><span>实时与极速课堂、资料中心、预解析课件</span></a>
+        <a class="card" href="monitor/monitor.html"><strong>Web 课堂SDK · 监课</strong><span>旁观课堂，查看板书与音视频</span></a>
         <a class="card" href="player/player.html"><strong>历史课堂回放</strong><span>URL 直入或带播放控制的 JS SDK</span></a>
     </div></section>
-    <section id="electron"><h2>Electron 课堂与微课</h2><div class="panel">
-        <p>在项目目录运行以下命令，打开桌面示例后选择实时课堂、极速课堂或微课录制。</p>
+    <section id="electron"><h2>Electron 桌面示例</h2><div class="panel">
+        <p>在项目目录安装桌面依赖后，选择要运行的示例。</p>
         <pre><code>cd live/electron
 npm install --install-strategy=shallow
-npm start</code></pre>
+npm start                    # Electron 课堂SDK · 实时课堂、极速课堂和微课录制
+npm start -- --client-sdk    # 云学堂模块化SDK</code></pre>
     </div></section>
     <section><h2>录制服务配套页面</h2><p>部署在客户的 HTTPS 站点，由伯索录制或转码服务携带 ID 访问。</p>
     <div class="cards">

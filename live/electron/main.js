@@ -5,13 +5,14 @@ const { initRemoteMain } = require('@plasosdk/plaso-electron-sdk');
 
 remoteMain.initialize();
 initRemoteMain(remoteMain);
+const clientMode = process.argv.includes('--client-sdk');
 let host;
 let picker;
 
-function createLocalWindow(options) {
+function createLocalWindow(options, preferences = {}) {
     const win = new BrowserWindow({
         ...options,
-        webPreferences: { nodeIntegration: true, contextIsolation: false },
+        webPreferences: { nodeIntegration: true, contextIsolation: false, ...preferences },
     });
     // 启用 Node 的宿主窗口只加载随应用打包的本地界面。
     win.webContents.on('will-navigate', event => event.preventDefault());
@@ -19,8 +20,36 @@ function createLocalWindow(options) {
     return win;
 }
 
+function initClientSdk() {
+    const { init } = require('@plasosdk/client-sdk/electron');
+    const events = init(remoteMain, require('fluent-ffmpeg'), require('ffmpeg-static'));
+    events.once('relaunch', args => {
+        app.once('will-quit', () => app.relaunch({ args: args.slice(1) }));
+        app.quit();
+    });
+    ipcMain.handle('client-sdk:wait-for-windows', async event => {
+        if (event.sender !== host.webContents || event.senderFrame !== host.webContents.mainFrame) {
+            throw new Error('仅限示例宿主页调用');
+        }
+        // destroy() 只发起关闭请求。课堂列表可拒绝关闭，期间也可能打开子窗口。
+        for (;;) {
+            const windows = BrowserWindow.getAllWindows().filter(win => win !== host);
+            if (!windows.length) return;
+            await Promise.all(windows.map(win => new Promise(resolve => win.once('closed', resolve))));
+        }
+    });
+}
+
 app.whenReady().then(() => {
-    host = createLocalWindow({ width: 1024, height: 780, title: '伯索课堂 SDK 示例' });
+    if (clientMode) {
+        initClientSdk();
+        host = createLocalWindow({ width: 1024, height: 780, title: '云学堂模块化SDK' }, {
+            webviewTag: true, preload: path.join(__dirname, 'client-preload.cjs'),
+        });
+        remoteMain.enable(host.webContents);
+        return host.loadFile(path.join(__dirname, '../../client-sdk/index.html'));
+    }
+    host = createLocalWindow({ width: 1024, height: 780, title: 'Electron 课堂SDK' });
     remoteMain.enable(host.webContents);
     host.loadFile(path.join(__dirname, 'index.html'), {
         query: { view: process.argv.includes('--lesson') ? 'lesson' : 'class' },

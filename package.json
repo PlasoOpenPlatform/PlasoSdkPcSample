@@ -3,7 +3,7 @@
     "version": "1.0.0",
     "scripts": {
         "start": "http-server . -a 127.0.0.1 -c-1",
-        "test": "node --test tests/demo.test.cjs tests/signature.test.cjs"
+        "test": "node --test tests/demo.test.cjs tests/signature.test.cjs tests/client-token.test.cjs"
     },
     "devDependencies": {
         "http-server": "^14.1.1",

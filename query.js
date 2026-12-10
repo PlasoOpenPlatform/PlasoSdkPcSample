@@ -1,6 +1,14 @@
 // 在 Node 业务后端或本机终端运行。所有输入均为公开协议中的标量字段。
 const { createHmac } = require('node:crypto');
 
+// 签名使用原始标量值，URL 编码在签名后完成。Token 接口也使用这套签名规则。
+function signParams(params, key) {
+    const entries = Object.keys(params).sort().map(name => [name, params[name]]);
+    const plain = entries.map(([name, value]) => name + '=' + value).join('&');
+    const signature = createHmac('sha1', key).update(plain, 'utf8').digest('hex').toUpperCase();
+    return { ...Object.fromEntries(entries), signature };
+}
+
 function makeQuery(args, env) {
     const [scene, id, ...options] = args;
     if (!['live', 'player'].includes(scene) || !id?.trim()) {
@@ -31,16 +39,17 @@ function makeQuery(args, env) {
             params.d_preload = 1;
         }
     }
-    const keys = Object.keys(params).sort();
-    const plain = keys.map(key => key + '=' + params[key]).join('&');
-    const signature = createHmac('sha1', env.PLASO_APP_KEY).update(plain, 'utf8').digest('hex').toUpperCase();
-    const encoded = keys.map(key => key + '=' + encodeURIComponent(params[key]));
-    return encoded.concat('signature=' + signature).join('&');
+    const signed = signParams(params, env.PLASO_APP_KEY);
+    return Object.entries(signed).map(([name, value]) => name + '=' + encodeURIComponent(value)).join('&');
 }
 
-try {
-    console.log(makeQuery(process.argv.slice(2), process.env));
-} catch (error) {
-    console.error(error.message);
-    process.exitCode = 1;
+if (require.main === module) {
+    try {
+        console.log(makeQuery(process.argv.slice(2), process.env));
+    } catch (error) {
+        console.error(error.message);
+        process.exitCode = 1;
+    }
 }
+
+module.exports = { signParams };

@@ -30,7 +30,7 @@ function loadAsset(url, stylesheet = false) {
 
 export async function loadClassSdk() {
     await loadAsset(CDN + 'js/plaso_style_upime-' + LIVE_VERSION + '.js');
-    if (!window.PlasoStyleUpime?.createLiveClient) throw new Error('课堂 SDK 加载后未找到 createLiveClient');
+    if (!window.PlasoStyleUpime?.createLiveClient) throw new Error('Web 课堂SDK 加载后未找到 createLiveClient');
     return window.PlasoStyleUpime;
 }
 

@@ -49,6 +49,7 @@ async function fixture(t, { desktop = false } = {}) {
     await page.addInitScript(desktop ? installDesktopFixtures : installBrowserFixtures);
     const requests = [];
     const replies = {
+        'client/token': () => ({ token: 'fixture-from-backend' }),
         'cloud-recorder/query': body => ({ query: query({ id: body.meetingId, serial: requests.length }) }),
         'class/query': body => ({ query: query({ id: body.meetingId, role: body.userType, fast: !!body.d_lowLatencyClass, preload: !!body.d_preload, serial: requests.length }) }),
         'player/query': body => ({ query: query({ id: body.recordId, player: true }) }),
@@ -76,6 +77,57 @@ async function fixture(t, { desktop = false } = {}) {
     });
     return { page, requests, replies, go: suffix => page.goto(origin + '/' + suffix) };
 }
+
+async function serveClientSdk(page) {
+    await page.route('https://cdn.jsdelivr.net/npm/@plasosdk/client-sdk@3.1.0/dist/index.mjs', route => route.fulfill({
+        path: path.join(__dirname, 'client-sdk-fixture.mjs'), contentType: 'application/javascript',
+        headers: { 'Access-Control-Allow-Origin': '*' },
+    }));
+}
+
+test('云学堂模块化SDK 使用同一 Token 切换三个模块，退出后用新容器和新账号重新打开', async t => {
+    const { page, go, requests } = await fixture(t);
+    await serveClientSdk(page);
+    await go('');
+    await page.getByRole('link', { name: /^云学堂模块化SDK/ }).click();
+    await page.getByRole('heading', { name: '云学堂模块化SDK', exact: true }).waitFor();
+    await page.getByLabel('用户访问 Token').fill('fixture-pasted');
+    await page.getByRole('button', { name: '使用此账号' }).click();
+    for (const [name, type] of [['作业', 'nhomework'], ['课堂列表', 'liveclass'], ['资料中心', 'resources']]) {
+        await page.getByRole('button', { name, exact: true }).click();
+        assert.equal(await page.locator('#stage iframe').getAttribute('title'), type);
+    }
+    assert.deepEqual(await page.evaluate(() => trace.clients.map(c => [c.options.token, c.options.platform, c.options.env, c.modules])),
+        [['fixture-pasted', 'plaso', 'prod', ['nhomework', 'liveclass', 'resources']]]);
+    assert.equal(requests.length, 0);
+    assert.equal(await page.locator('#token').inputValue(), '');
+    await page.getByRole('button', { name: '退出并更换账号' }).click();
+    await page.getByLabel('Token 来源').selectOption('backend');
+    await page.getByRole('button', { name: '使用此账号' }).click();
+    await page.getByRole('button', { name: '作业', exact: true }).click();
+    assert.deepEqual(requests, [{ key: 'client/token', body: {} }]);
+    assert.deepEqual(await page.evaluate(() => [
+        trace.clients[0].options.container.isConnected, trace.clients[1].options.container === document.querySelector('#stage'),
+        trace.clients[1].options.token, document.querySelectorAll('#stage iframe').length,
+    ]), [false, true, 'fixture-from-backend', 1]);
+});
+
+test('云学堂模块化SDK 取 Token 失败或响应缺失时允许重试', async t => {
+    const { page, go, replies } = await fixture(t);
+    await serveClientSdk(page);
+    await go('client-sdk/index.html');
+    await page.getByLabel('Token 来源').selectOption('backend');
+    for (const [reply, message] of [[null, '403'], [{ token: ' ' }, '未返回有效 Token']]) {
+        replies['client/token'] = () => reply;
+        await page.getByRole('button', { name: '使用此账号' }).click();
+        await page.getByRole('status').filter({ hasText: message }).waitFor();
+        assert.equal(await page.locator('#modules').isHidden(), true);
+    }
+    replies['client/token'] = () => ({ token: 'valid-fixture' });
+    await page.getByRole('button', { name: '使用此账号' }).click();
+    await page.getByRole('button', { name: '课堂列表' }).click();
+    assert.equal(await page.locator('#stage iframe').getAttribute('title'), 'liveclass');
+});
 
 test('云录制页按 ID 自动取签、换签、解析资源，并可从失败重试', async t => {
     const { page, requests, replies, go } = await fixture(t);
@@ -123,9 +175,11 @@ test('转视频保持全屏舞台、同步 ready、播放控制、秒级跳转�
     assert.deepEqual(result, { time: 3.25, playing: false, events: ['Ready', 'Start', 'End'], full: true });
 });
 
-test('学生签名按原样用于两种接入，角色与模式校验，课堂内上传和插入资源', async t => {
+test('Web 课堂SDK · 学生上课支持两种接入、角色与模式校验、课堂内上传和插入资源', async t => {
     const { page, go, replies, requests } = await fixture(t);
-    await go('live/web/live.html');
+    await go('');
+    await page.getByRole('link', { name: /^Web 课堂SDK · 学生上课/ }).click();
+    await page.getByRole('heading', { name: 'Web 课堂SDK · 学生上课', exact: true }).waitFor();
     const submit = () => page.click('#launch button');
     await page.fill('[name=query]', query({ role: 'speaker' }));
     await submit();
@@ -173,7 +227,7 @@ test('学生签名按原样用于两种接入，角色与模式校验，课堂�
     assert.equal(await page.locator('#setup').isVisible(), true);
 });
 
-test('监课直达、续签失败与课堂退出', async t => {
+test('Web 课堂SDK · 监课直达、续签失败与课堂退出', async t => {
     const { page, go, requests, replies } = await fixture(t);
     await go('monitor/monitor.html?meetingId=M&d_lowLatencyClass=1');
     await page.waitForFunction(() => trace.live);
@@ -222,9 +276,10 @@ test('回放资源加载可重试，切换记录会销毁旧播放器', async t 
     assert.equal(await page.evaluate(() => new URLSearchParams(trace.players[1].query).get('recordId')), 'second');
 });
 
-test('Electron 窗口就绪、课件预加载、草稿恢复和关闭前重试上传', async t => {
+test('Electron 课堂SDK 窗口就绪、课件预加载、草稿恢复和关闭前重试上传', async t => {
     const { page, go, replies } = await fixture(t, { desktop: true });
     await go('live/electron/index.html');
+    await page.getByRole('heading', { name: 'Electron 课堂SDK', exact: true }).waitFor();
     await page.selectOption('[name=source]', 'backend');
     await page.fill('[name=id]', 'E');
     await page.check('[name=preload]');

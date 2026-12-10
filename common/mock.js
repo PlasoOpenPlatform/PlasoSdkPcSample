@@ -41,6 +41,12 @@ export async function getClassQuery({ meetingId, userType, fast, preload }) {
     return (await post('class/query', params)).query;
 }
 
+export async function getClientToken() {
+    const { token } = await post('client/token', {});
+    if (typeof token !== 'string' || !token.trim()) throw new Error('业务接口 client/token 未返回有效 Token');
+    return token.trim();
+}
+
 export async function getRecordingQuery(meetingId) {
     return (await post('cloud-recorder/query', { meetingId })).query;
 }
