@@ -1,69 +1,50 @@
 {
-    "name": "plaso_electron_sdk_demo",
+    "name": "plaso-electron-sdk-demo",
     "version": "1.0.0",
-    "description": "",
-    "keywords": [
-        "Plaso"
-    ],
-    "homepage": ".",
-    "license": "ISC",
+    "description": "伯索实时课堂与微课接入示例",
     "main": "main.js",
+    "private": true,
     "scripts": {
+        "start": "electron .",
         "pack": "electron-builder --dir"
     },
     "dependencies": {
         "@electron/remote": "^2.1.2",
-        "@plasosdk/plaso-electron-sdk": "1.3.8"
+        "@plasosdk/plaso-electron-sdk": "1.3.22"
     },
     "devDependencies": {
-        "electron": "^22.3.27",
+        "electron": "22.3.27",
         "electron-builder": "^26.0.12"
     },
     "build": {
+        "appId": "cn.plaso.example.sdk",
+        "productName": "Plaso SDK Demo",
         "asar": false,
+        "beforePack": "./before-pack.cjs",
+        "mac": {
+            "extendInfo": {
+                "NSCameraUsageDescription": "用于课堂视频和微课录制",
+                "NSMicrophoneUsageDescription": "用于课堂通话和微课录音"
+            }
+        },
+        "extraMetadata": { "main": "live/electron/main.js" },
+        "files": [
+            "package.json",
+            "!node_modules/@plasosdk/plaso-electron-sdk/lib/agora-v4/**/*",
+            { "from": ".", "to": "live/electron", "filter": ["index.html", "main.js", "render/**/*"] },
+            { "from": "../../common", "to": "common", "filter": ["**/*"] }
+        ],
         "extraResources": [
             {
-                "from": "node_modules/@plasosdk/plaso-electron-sdk/node_modules/agora-electron-sdk-v4",
-                "to": "app/node_modules/@plasosdk/plaso-electron-sdk/node_modules/agora-electron-sdk-v4",
-                "filter": [
-                    "**/*"
-                ]
+                "from": "node_modules/@plasosdk/plaso-electron-sdk/lib/agora-v4",
+                "to": "app/node_modules/@plasosdk/plaso-electron-sdk/lib/agora-v4",
+                "filter": ["**/*"]
             },
             {
-                "from": "node_modules/@plasosdk/plaso-electron-sdk/node_modules/agora-electron-sdk-v4/node_modules",
-                "to": "app/node_modules/@plasosdk/plaso-electron-sdk/node_modules/agora-electron-sdk-v4/node_modules",
-                "filter": [
-                    "**/*"
-                ]
-            },
-            {
-                "from": "../src",
-                "to": "src",
-                "filter": [
-                    "**/*"
-                ]
+                "from": "node_modules/@plasosdk/plaso-electron-sdk/lib/agora-v4/node_modules",
+                "to": "app/node_modules/@plasosdk/plaso-electron-sdk/lib/agora-v4/node_modules",
+                "filter": ["**/*"]
             }
         ]
-    },
-    "chromium-args": "--ignore-certificate-errors --enable-usermedia-screen-capturing --ignore-gpu-blacklist --disable-gpu",
-    "default_locale": "en",
-    "marketString": "",
-    "node-remote": true,
-    "oemName": "plaso",
-    "single-instance": false,
-    "webkit": {
-        "plugin": true
-    },
-    "window": {
-        "title": "Plaso Electron SDK Demo",
-        "icon": "icon.png",
-        "toolbar": false,
-        "transparent": false,
-        "show": true,
-        "width": 1280,
-        "height": 720,
-        "min_width": 1280,
-        "min_height": 720,
-        "frame": true
     }
 }

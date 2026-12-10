@@ -1,44 +1,26 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>播放器录制页面</title>
-
-        <script type="importmap">
-            {
-                "imports": {
-                    "preact": "https://esm.sh/preact@10.24.2",
-                    "preact/hooks": "https://esm.sh/preact@10.24.2/hooks",
-                    "htm": "https://esm.sh/htm@3.1.1"
-                }
-            }
-        </script>
-
-        <link rel="stylesheet" href="./player.css" />
-
-        <style>
-            html,
-            body {
-                width: 100%;
-                height: 100%;
-                margin: 0;
-                padding: 0;
-            }
-            body * {
-                box-sizing: border-box;
-                word-break: break-all;
-            }
-            #react_body {
-                position: relative;
-                width: 100%;
-                height: 100%;
-            }
-        </style>
-    </head>
-
-    <body>
-        <div id="react_body"></div>
-        <script type="module" src="./player.js"></script>
-    </body>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>历史课堂回放 · 伯索 SDK 示例</title>
+    <link rel="stylesheet" href="../common/demo.css">
+    <link rel="stylesheet" href="./player.css">
+</head>
+<body>
+<main class="wrap">
+    <a class="back" href="../index.html">← 示例首页</a>
+    <div id="setup"><h1>历史课堂回放</h1><p class="intro">URL 直入使用内置播放页。JS SDK 嵌入提供自定义控制条，并支持私有资源回调。</p><form id="launch" class="panel"></form></div>
+    <button id="leave" class="quiet" type="button" hidden>切换回放</button>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div id="stage" class="stage" hidden></div>
+    <fieldset id="controls" class="plaso-player__controls" aria-label="播放控制" hidden>
+        <label>进度<input id="seek" type="range" min="0" max="0" value="0" step="0.1"></label>
+        <div class="plaso-player__toolbar"><button id="play" type="button">播放</button><output id="clock">0:00:00 / 0:00:00</output>
+        <label>倍速<select id="speed"><option>0.5</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option></select></label>
+        <label>音量<input type="range" id="volume" min="0" max="1" step="0.05" value="1"></label></div>
+    </fieldset>
+</main>
+<script type="module" src="./player.js"></script>
+</body>
 </html>

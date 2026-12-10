@@ -1,42 +1,6 @@
 {
-  "main": "main.js",
-  "name": "plaso_sdk",
-  "scripts": {
-    "start": "electron main.js"
-  },
-  "homepage": "http://.",
-  "default_locale": "en",
-  "version": "0.6.117",
-  "marketString": "",
-  "description": "",
-  "chromium-args": "--ignore-certificate-errors --enable-usermedia-screen-capturing --ignore-gpu-blacklist --disable-gpu",
-  "single-instance": false,
-  "node-remote": true,
-  "oemName": "plaso",
-  "keywords": [
-    "Plaso"
-  ],
-  "dependencies": {
-    "electron": "^22.3.27"
-  },
-  "window": {
-    "title": "SDK",
-    "icon": "icon.png",
-    "toolbar": false,
-    "transparent": false,
-    "show": true,
-    "width": 1180,
-    "height": 730,
-    "min_width": 1180,
-    "min_height": 730,
-    "frame": true
-  },
-  "webkit": {
-    "plugin": true
-  },
-  "directories": {
-    "lib": "lib"
-  },
-  "author": "",
-  "license": "ISC"
+    "name": "plaso-mini-lesson-demo",
+    "private": true,
+    "main": "main.js",
+    "scripts": { "start": "npm --prefix ../live/electron start -- --lesson" }
 }

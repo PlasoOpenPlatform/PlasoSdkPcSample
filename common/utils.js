@@ -1,29 +1,32 @@
-import htm from "htm";
-import { h } from "preact";
+import { getExtFileName } from './resource_center/getExtFileName.js';
+import { getPreParseFileName } from './resource_center/getPreParseFileName.js';
 
-export const html = htm.bind(h);
+export function status(message, error = false) {
+    const output = document.getElementById('status');
+    output.textContent = message;
+    output.classList.toggle('error', error);
+}
 
-export function loadCSS(href) {
-    let resolvedHref = href;
-
-    // 如果是相对路径，则基于当前模块的位置解析
-    if (!href.startsWith("/") && !href.startsWith("http")) {
-        try {
-            // 使用 import.meta.url 获取当前模块的 URL
-            const moduleDir = new URL(".", import.meta.url).href;
-            resolvedHref = new URL(href, moduleDir).href;
-        } catch (e) {
-            console.warn("无法解析相对路径:", href);
-            return;
-        }
+// SDK 会等待这些 Promise。既向接入方显示失败原因，也将失败传回 SDK。
+export function resourceCallbacks(report = status) {
+    function withError(label, callback) {
+        return async (...args) => {
+            try {
+                return await callback(...args);
+            } catch (error) {
+                report(label + '：' + error.message, true);
+                throw error;
+            }
+        };
     }
+    return {
+        getExtFileName: withError('获取私有资源失败', getExtFileName),
+        getPreParseFileName: withError('获取预解析资源失败', getPreParseFileName),
+    };
+}
 
-    if (document.querySelector(`link[href="${resolvedHref}"]`)) {
-        return;
-    }
-
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = resolvedHref;
-    document.head.appendChild(link);
+export function formatTime(seconds) {
+    const time = Math.max(0, Math.floor(Number(seconds) || 0));
+    return Math.floor(time / 3600) + ':' + String(Math.floor(time / 60) % 60).padStart(2, '0') +
+        ':' + String(time % 60).padStart(2, '0');
 }

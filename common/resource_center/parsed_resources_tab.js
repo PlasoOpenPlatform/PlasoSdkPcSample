@@ -1,207 +1,63 @@
-import { useEffect, useState } from 'preact/hooks';
-import { html } from '../utils.js';
-import resourceCenterApiService from './api.js';
-import { FILE_TYPE, INFO_TYPE } from './constants.js';
+import { listParsedFiles, uploadForParsing } from '../mock.js';
 
-export const ParsedResourcesTab = ({ onSelect }) => {
-    /* ---------------------------------- list ---------------------------------- */
-    const [list, setList] = useState([]);
-    const [loading, setLoading] = useState(false);
+const typesByExtension = { ppt: 21, pptx: 21, pdf: 3, doc: 14, docx: 14, xls: 15, xlsx: 15 };
+const states = { uploaded: '已上传', parsing: '解析中', completed: '可插入', failed: '解析失败' };
 
-    const fetchList = async () => {
-        try {
-            setLoading(true);
-            const res = await resourceCenterApiService.getFileList({ limit: 50 });
-            if (res.success) {
-                setList(res.data.files || []);
-            }
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    useEffect(() => {
-        fetchList();
-    }, []);
-
-    const onRefreshClick = () => {
-        fetchList();
-    };
-
-    /* --------------------------------- upload --------------------------------- */
-    const onUploadSuccess = (result) => {
-        alert(`文件 "${result.fileName}" 上传成功，正在解析中...`);
-        fetchList();
-    };
-
-    const onUploadError = (error) => {
-        alert(`文件上传失败: ${error.message || error}`);
-    };
-
-    /* --------------------------------- render --------------------------------- */
-    const renderListItem = (item) => {
-        const statusColor =
-            {
-                uploaded: '#1890ff',
-                parsing: '#fa8c16',
-                completed: '#52c41a',
-                failed: '#ff4d4f',
-            }[item.status] || '#666';
-
-        const statusText =
-            {
-                uploaded: '已上传',
-                parsing: '解析中',
-                completed: '已完成',
-                failed: '失败',
-            }[item.status] || item.status;
-
-        const onClick = () => {
-            if (item.status !== 'completed') {
-                return;
-            }
-            const fileExtName = item.originalName.split('.').pop().toLowerCase();
-            switch (fileExtName) {
-                case 'ppt':
-                case 'pptx':
-                    onSelect({
-                        type: FILE_TYPE.ISPRINGPPT,
-                        title: item.originalName,
-                        info: [INFO_TYPE.PARSED, { id: item.id }],
-                    });
-                    break;
-                case 'doc':
-                case 'docx':
-                    onSelect({
-                        type: FILE_TYPE.DOC,
-                        title: item.originalName,
-                        info: [INFO_TYPE.PARSED, { id: item.id }],
-                        totalPages: item.convertPages,
-                    });
-                    break;
-                case 'xls':
-                case 'xlsx':
-                    onSelect({
-                        type: FILE_TYPE.XLS,
-                        title: item.originalName,
-                        info: [INFO_TYPE.PARSED, { id: item.id }],
-                        totalPages: item.convertPages,
-                    });
-                    break;
-                case 'pdf':
-                    onSelect({
-                        type: FILE_TYPE.PDF,
-                        title: item.originalName,
-                        info: [INFO_TYPE.PARSED, { id: item.id }],
-                        totalPages: item.convertPages,
-                    });
-                    break;
-            }
-        };
-
-        const description = item.size ? `${(item.size / 1024 / 1024).toFixed(2)} MB` : '';
-
-        return html`
-            <div data-dataType="fileData" class="rc__item rc__item--parsed" onClick=${onClick}>
-                <div class="rc__item-name">${item.originalName}</div>
-                <div class="rc__item-status" style=${{ color: statusColor }}>${statusText}</div>
-                <div class="rc__item-description">${description}</div>
-            </div>
-        `;
-    };
-
-    return html`
-        <div class="rc__tab-content">
-            <div class="rc__upload-section">
-                <${FileUploader} onUploadSuccess=${onUploadSuccess} onUploadError=${onUploadError} />
-                <div class="rc__refresh-section">
-                    <button class="rc__refresh-btn" onClick=${onRefreshClick} disabled=${loading}>
-                        ${loading ? '刷新中...' : '🔄 刷新列表'}
-                    </button>
-                </div>
-            </div>
-            <div class="rc__list">${list.map(renderListItem)}</div>
-        </div>
-    `;
-};
-
-/**
- * @param {Object} props
- * @param {(result: any) => void} props.onUploadSuccess
- * @param {(error: { message: string }) => void} props.onUploadError
- */
-function FileUploader({ onUploadSuccess, onUploadError }) {
-    const SUPPORTED_FILE_TYPES = ['.ppt', '.pptx', '.doc', '.docx', '.xls', '.xlsx', '.pdf'];
-    const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB
-
-    const [uploading, setUploading] = useState(false);
-    const [progress, setProgress] = useState(0);
-
-    async function onFileSelect(event) {
-        const file = event.target.files[0];
-        if (!file) {
-            return;
-        }
-
-        event.target.value = '';
-
-        if (!SUPPORTED_FILE_TYPES.includes('.' + file.name.split('.').pop().toLowerCase())) {
-            onUploadError?.({ message: `不支持的文件类型。支持的类型: ${SUPPORTED_FILE_TYPES.join(', ')}` });
-            return;
-        }
-        if (file.size > MAX_FILE_SIZE) {
-            onUploadError?.({ message: `文件大小不能超过 ${Math.round(MAX_FILE_SIZE / 1024 / 1024)}MB` });
-            return;
-        }
-
-        setUploading(true);
-        setProgress(0);
-
-        try {
-            const result = await resourceCenterApiService.uploadFile(file, (percent) => {
-                setProgress(percent);
-            });
-            if (result.success) {
-                onUploadSuccess?.(result.data);
-            } else {
-                onUploadError?.({ message: result.message || '上传失败' });
-            }
-        } catch (error) {
-            onUploadError?.(error);
-        } finally {
-            setUploading(false);
-            setProgress(0);
-        }
+export function buildParsedFileList(container, choose) {
+    container.innerHTML = `
+        <summary>从业务后端选择或上传课件</summary>
+        <p>读取已解析的文件，或上传新文件交由业务后端发起预解析。</p>
+        <button type="button" class="quiet" data-refresh>刷新文件列表</button>
+        <ul data-files></ul>
+        <label>待解析文件<input type="file" accept=".ppt,.pptx,.pdf,.doc,.docx,.xls,.xlsx"></label>
+        <button type="button" class="quiet" data-upload>上传并解析</button>
+        <p role="status" aria-live="polite"></p>`;
+    const refresh = container.querySelector('[data-refresh]');
+    const upload = container.querySelector('[data-upload]');
+    const input = container.querySelector('input');
+    const list = container.querySelector('[data-files]');
+    const output = container.querySelector('[role="status"]');
+    function message(text, error = false) {
+        output.textContent = text;
+        output.classList.toggle('error', error);
     }
 
-    return html`
-        <div class="rc__upload-area ${uploading ? 'rc__upload-area--uploading' : ''}">
-            ${uploading
-                ? html`
-                      <div class="rc__upload-progress">
-                          <div class="rc__upload-progress-text">上传中... ${progress}%</div>
-                          <div class="rc__upload-progress-bar">
-                              <div class="rc__upload-progress-fill" style=${{ width: `${progress}%` }}></div>
-                          </div>
-                      </div>
-                  `
-                : html`
-                      <div class="rc__upload-content">
-                          <div class="rc__upload-icon">📁</div>
-                          <div class="rc__upload-text">点击上传</div>
-                          <div class="rc__upload-hint">
-                              支持文件类型: ${SUPPORTED_FILE_TYPES.join(', ')}
-                              <br />
-                              最大文件大小: ${Math.round(MAX_FILE_SIZE / 1024 / 1024)}MB
-                          </div>
-                          <input
-                              type="file"
-                              class="rc__upload-input"
-                              onChange=${onFileSelect}
-                              accept=${SUPPORTED_FILE_TYPES.join(',')}
-                          />
-                      </div>
-                  `}
-        </div>
-    `;
+    async function load() {
+        const files = await listParsedFiles();
+        list.replaceChildren();
+        for (const file of files) {
+            const type = typesByExtension[String(file.name).split('.').pop().toLowerCase()];
+            const item = document.createElement('li');
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'quiet';
+            button.textContent = file.name + ' · ' + (states[file.status] || '状态未知');
+            button.disabled = file.status !== 'completed' || !type || !file.id || (type !== 21 && !(file.totalPages > 0));
+            button.onclick = () => choose(file, type);
+            item.append(button);
+            list.append(item);
+        }
+        return files.length;
+    }
+
+    async function run(submitFile) {
+        const file = input.files[0];
+        if (submitFile && !file) return message('请先选择待解析文件');
+        refresh.disabled = upload.disabled = true;
+        try {
+            if (submitFile) {
+                message('正在上传…');
+                await uploadForParsing(file, percent => message('上传进度 ' + percent + '%'));
+                input.value = '';
+            }
+            const count = await load();
+            message(submitFile ? '文件已提交，请刷新列表查看解析状态' : '共 ' + count + ' 份文件');
+        } catch (error) {
+            message(error.message, true);
+        } finally {
+            refresh.disabled = upload.disabled = false;
+        }
+    }
+    refresh.onclick = () => run(false);
+    upload.onclick = () => run(true);
 }

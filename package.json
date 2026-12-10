@@ -2,9 +2,11 @@
     "name": "plasosdkpcsample",
     "version": "1.0.0",
     "scripts": {
-        "start": "http-server . -o"
+        "start": "http-server . -a 127.0.0.1 -c-1",
+        "test": "node --test tests/demo.test.cjs tests/signature.test.cjs"
     },
     "devDependencies": {
-        "http-server": "^14.1.1"
+        "http-server": "^14.1.1",
+        "playwright": "1.56.1"
     }
 }
