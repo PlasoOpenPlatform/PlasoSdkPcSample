@@ -3,7 +3,15 @@
     "version": "1.0.0",
     "scripts": {
         "start": "http-server . -a 127.0.0.1 -c-1",
-        "test": "node --test tests/demo.test.cjs tests/signature.test.cjs tests/client-token.test.cjs"
+        "dev": "node server/dev-server.cjs",
+        "electron:install": "npm --prefix electron install --install-strategy=shallow",
+        "electron": "npm --prefix electron start",
+        "electron:live": "npm --prefix electron start -- --class",
+        "electron:lesson": "npm --prefix electron start -- --lesson",
+        "electron:client": "npm --prefix electron start -- --client-sdk",
+        "electron:pack": "npm --prefix electron run pack",
+        "test": "node --test tests/demo.test.cjs tests/signature.test.cjs tests/client-token.test.cjs tests/dev-server.test.cjs",
+        "test:electron": "node --test tests/client-electron.test.cjs"
     },
     "devDependencies": {
         "http-server": "^14.1.1",

@@ -1,6 +1,0 @@
-{
-    "name": "plaso-mini-lesson-demo",
-    "private": true,
-    "main": "main.js",
-    "scripts": { "start": "npm --prefix ../live/electron start -- --lesson" }
-}

@@ -7,7 +7,7 @@ export function httpsUrl(value) {
     } catch {
         // 统一报告返回值不符合资源 URL 契约。
     }
-    throw new Error('资源服务须返回完整的 HTTPS URL');
+    throw new Error('资源地址须为完整的 HTTPS URL（以 https:// 开头）');
 }
 
 export async function getExtFileName(info) {

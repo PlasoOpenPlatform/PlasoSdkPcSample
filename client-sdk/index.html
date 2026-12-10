@@ -3,24 +3,34 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>云学堂模块化SDK · 伯索开放平台</title>
+    <title>云学堂模块化 SDK · 伯索 PC SDK 示例</title>
     <link rel="stylesheet" href="../common/demo.css">
 </head>
 <body>
 <main class="wrap">
-    <header class="mast"><strong>伯索开放平台</strong><a class="back" href="../index.html">返回示例首页</a></header>
-    <h1>云学堂模块化SDK</h1>
-    <p class="intro">使用伯索生产环境的用户访问 Token 打开作业、课堂列表和资料中心。</p>
+    <header class="mast">
+        <strong>伯索开放平台</strong>
+        <nav class="mast-links">
+            <a class="back" href="../index.html">← 返回示例首页</a>
+            <a href="https://open.plaso.cn/doc-9691829" target="_blank" rel="noreferrer">PC 接入指南 ↗</a>
+        </nav>
+        <button type="button" id="switch-mode" class="quiet" hidden>← 切换示例模式</button>
+    </header>
+    <h1>云学堂模块化 SDK</h1>
+    <p class="intro">使用伯索生产环境的用户访问 Token，直接打开作业、课堂列表和资料中心（支持老师、助教、学生）。Web 端在页面内嵌入展示，Electron 端各模块以独立窗口打开。</p>
     <form id="authorize" class="panel" autocomplete="off">
         <fieldset>
             <label>Token 来源<select id="source">
-                <option value="paste">手动粘贴</option><option value="backend">从业务后端获取</option>
+                <option value="paste">手动粘贴（适合快速联调）</option>
+                <option value="backend">从业务后端获取</option>
             </select></label>
-            <label id="paste">用户访问 Token<input id="token" type="password" required autocomplete="off" spellcheck="false"></label>
+            <label id="paste">用户访问 Token<input id="token" type="password" required autocomplete="off" spellcheck="false" placeholder="粘贴业务服务端调用 getToken 接口返回的 Token"></label>
+            <p id="source-hint" class="hint"></p>
             <button type="submit">使用此账号</button>
         </fieldset>
     </form>
     <fieldset id="modules" class="panel" aria-label="模块操作" hidden>
+        <p class="hint" id="module-hint">请选择要打开的云学堂业务模块：</p>
         <button type="button" data-module="NHOMEWORK">作业</button>
         <button type="button" data-module="LIVECLASS">课堂列表</button>
         <button type="button" data-module="RESOURCES">资料中心</button>

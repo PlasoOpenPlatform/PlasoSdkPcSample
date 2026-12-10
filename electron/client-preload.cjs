@@ -4,4 +4,5 @@ const { ipcRenderer } = require('electron');
 window.plasoClientHost = {
     loadSdk: () => require('@plasosdk/client-sdk'),
     waitForWindowsClosed: () => ipcRenderer.invoke('client-sdk:wait-for-windows'),
+    switchMode: mode => ipcRenderer.invoke('demo:switch-mode', mode),
 };

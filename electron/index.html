@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Electron 课堂 SDK · 伯索开放平台</title><link rel="stylesheet" href="../common/demo.css">
+</head>
+<body><main class="wrap">
+    <header class="mast">
+        <strong>伯索开放平台</strong>
+        <nav class="mast-links">
+            <span id="version"></span>
+            <button type="button" id="switch-mode" class="quiet" hidden>← 切换示例模式</button>
+        </nav>
+    </header>
+    <h1>Electron 课堂 SDK</h1>
+    <p class="intro">支持主讲、助教、学生进入实时与极速课堂，以及本地微课录制、草稿续录与上传（同一时刻仅可打开一个课堂或微课窗口）。</p>
+    <label>功能场景<select id="view"><option value="class">实时与极速课堂</option><option value="lesson">本地微课录制</option></select></label>
+    <section id="class-view"><h2>进入课堂</h2><form id="launch" class="panel"></form></section>
+    <section id="lesson-view" hidden>
+        <h2>本地微课录制</h2>
+        <form id="lesson" class="panel"><fieldset>
+            <p class="hint">微课录制无需课堂签名 query，只需填写用户信息和标题即可在本地开始录制；制作完成后由业务后端签发上传签名与 OSS 临时凭证。</p>
+            <div class="fields">
+                <label>用户 ID（loginName）<input name="loginName" required autocomplete="off" placeholder="例如 teacher-001"></label>
+                <label>用户昵称（userName）<input name="userName" required placeholder="例如 张老师"></label>
+            </div>
+            <label>新建或继续草稿<select name="draft"><option value="">新建微课</option></select></label>
+            <label>微课标题（topic）<input name="topic" value="微课录制" required placeholder="例如 第一单元重点讲解"></label>
+            <button type="submit">打开微课录制窗口</button>
+        </fieldset></form>
+    </section>
+    <p id="status" role="status" aria-live="polite"></p>
+    <button id="upload" type="button" hidden>重试上传微课</button>
+    <button id="close" type="button" class="quiet" hidden>关闭当前窗口</button>
+</main><script type="module" src="./render/app.js"></script></body></html>

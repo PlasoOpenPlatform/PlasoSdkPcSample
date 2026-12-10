@@ -1,4 +1,4 @@
-import { buildResourceForm } from '../../../../common/resource_center/resource_center.js';
+import { buildResourceForm } from '../../../common/resource_center/resource_center.js';
 
 const { ipcRenderer } = window.require('electron');
 buildResourceForm(document.getElementById('picker'), {

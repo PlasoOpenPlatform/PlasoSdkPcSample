@@ -30,7 +30,7 @@ export function mountLivePage({ role, recorder = false }) {
     if (dialog) {
         buildResourceForm(dialog.querySelector('form'), {
             onSelect: resource => {
-                if (!active?.client) throw new Error('请先进入课堂');
+                if (!active?.client) throw new Error('请先进入课堂后再插入课件');
                 insertResource(active.client, resource);
                 dialog.close();
             },
@@ -57,8 +57,8 @@ export function mountLivePage({ role, recorder = false }) {
         }
 
         try {
-            if (input.fromBackend && !input.id) throw new Error('缺少课堂 ID（meetingId）');
-            report('正在打开课堂…');
+            if (input.fromBackend && !input.id) throw new Error('请输入课堂 ID（meetingId）');
+            report('正在进入课堂…');
             const query = input.fromBackend ? await requestQuery() : signedQuery(input.query, { userType: role, fast: input.fast });
             if (active !== session) return;
             if (input.access === 'url') {
@@ -81,13 +81,13 @@ export function mountLivePage({ role, recorder = false }) {
                         try {
                             return await requestQuery();
                         } catch (error) {
-                            session.refreshError = '课堂换签失败：' + error.message;
+                            session.refreshError = '签名即将过期，自动换签失败：' + error.message;
                             report(session.refreshError, true);
                             throw error;
                         }
                     };
                 }
-                // 只有 16:9 学生持有画笔权限时，SDK 才触发资料中心入口。
+                // 只有 16:9 课堂中有画笔权限的学生，SDK 才会显示并触发资料中心入口。
                 if (role === 'listener' && new URLSearchParams(query).get('d_dimension') === '1280x720') {
                     options.supportStudentCloudBox = true;
                     options.openFileMode = 1;
@@ -104,12 +104,12 @@ export function mountLivePage({ role, recorder = false }) {
         } catch (error) {
             if (active !== session) return;
             close();
-            status('打开课堂失败：' + error.message, true);
+            status('进入课堂失败：' + error.message, true);
         }
     }
 
     if (form) form.onsubmit = event => { event.preventDefault(); start(); };
-    if (leave) leave.onclick = () => { close(); status('已退出课堂'); };
+    if (leave) leave.onclick = () => { close(); status(role === 'monitor' ? '已退出监课' : '已退出课堂'); };
     if (retry) {
         retry.hidden = !meetingId;
         retry.onclick = start;
@@ -117,5 +117,5 @@ export function mountLivePage({ role, recorder = false }) {
     window.addEventListener('pagehide', close);
     window.addEventListener('pageshow', event => { if (event.persisted && meetingId) start(); });
     if (meetingId) start();
-    else if (recorder) status('等待录制请求：访问地址需包含 meetingId。');
+    else if (recorder) status('等待云录制服务访问：请求地址须包含 meetingId 参数（例如 ?meetingId=class-001）。');
 }

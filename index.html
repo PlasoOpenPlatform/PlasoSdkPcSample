@@ -3,32 +3,78 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>PC 接入 · 伯索 SDK 示例</title>
+    <title>伯索 PC SDK 示例 · 伯索开放平台</title>
     <link rel="stylesheet" href="./common/demo.css">
 </head>
 <body>
 <main class="wrap">
-    <header class="mast"><strong>伯索开放平台</strong><a href="https://open.plaso.cn/">开发文档 ↗</a></header>
+    <header class="mast">
+        <strong>伯索开放平台</strong>
+        <nav class="mast-links">
+            <a href="https://open.plaso.cn/doc-9691767" target="_blank" rel="noreferrer">SDK 接入总览 ↗</a>
+            <a href="https://open.plaso.cn/" target="_blank" rel="noreferrer">开发文档 ↗</a>
+        </nav>
+    </header>
     <h1>伯索 PC SDK 示例</h1>
-    <p class="intro">云学堂模块化SDK 使用用户访问 Token，课堂直入和历史回放使用签名 query。</p>
-    <section><h2>浏览器示例</h2><div class="cards">
-        <a class="card" href="client-sdk/index.html"><strong>云学堂模块化SDK</strong><span>打开作业、课堂列表和资料中心</span></a>
-        <a class="card" href="live/web/live.html"><strong>Web 课堂SDK · 学生上课</strong><span>实时与极速课堂、资料中心、预解析课件</span></a>
-        <a class="card" href="monitor/monitor.html"><strong>Web 课堂SDK · 监课</strong><span>旁观课堂，查看板书与音视频</span></a>
-        <a class="card" href="player/player.html"><strong>历史课堂回放</strong><span>URL 直入或带播放控制的 JS SDK</span></a>
-    </div></section>
-    <section id="electron"><h2>Electron 桌面示例</h2><div class="panel">
-        <p>在项目目录安装桌面依赖后，选择要运行的示例。</p>
-        <pre><code>cd live/electron
-npm install --install-strategy=shallow
-npm start                    # Electron 课堂SDK · 实时课堂、极速课堂和微课录制
-npm start -- --client-sdk    # 云学堂模块化SDK</code></pre>
-    </div></section>
-    <section><h2>录制服务配套页面</h2><p>部署在客户的 HTTPS 站点，由伯索录制或转码服务携带 ID 访问。</p>
-    <div class="cards">
-        <a class="card" href="cloud-recorder/cloud-recorder.html"><strong>云录制</strong><span>按 meetingId 自动进入实时课堂</span></a>
-        <a class="card" href="player-recorder/player-recorder.html"><strong>历史课堂转 MP4</strong><span>按 recordId 加载回放，接受转码程序控制</span></a>
-    </div></section>
+    <p class="intro">常用接入方式为「课堂 SDK 与播放器」（使用签名 query），用于在自有应用中单点集成实时课堂、微课录制与历史回放；如需整体嵌入云学堂业务页面（作业、课堂列表、资料中心），可使用下方的「云学堂模块化 SDK」（使用用户访问 Token）。</p>
+
+    <section>
+        <h2>Web 课堂 SDK 与历史回放 <span class="badge">签名 query</span></h2>
+        <p class="hint">使用服务端签发的 query 直接进入单次课堂或观看回放。Web 课堂 SDK 仅支持<strong>学生</strong>上课与<strong>监课</strong>旁观；主讲、助教授课及微课录制请使用下方 Electron 桌面示例。</p>
+        <div class="cards">
+            <a class="card" href="web/live/live.html">
+                <strong>Web 课堂 SDK · 学生上课</strong>
+                <span>学生（listener）进入实时或极速课堂；支持 URL 接入与 JS SDK 嵌入（含私有课件、16:9 资料中心）</span>
+            </a>
+            <a class="card" href="web/monitor/monitor.html">
+                <strong>Web 课堂 SDK · 监课</strong>
+                <span>监课（monitor）无声旁观课堂，查看板书与音视频，不出现在成员列表，不参与互动</span>
+            </a>
+            <a class="card" href="player/player.html">
+                <strong>历史课堂回放</strong>
+                <span>播放器 SDK（appType=player）；URL 接入自带控制条，JS SDK 嵌入支持自定义控制条与私有课件回调</span>
+            </a>
+        </div>
+    </section>
+
+    <section id="electron">
+        <h2>Electron 桌面示例 <span class="badge">主讲 / 助教 / 学生 · 微课</span></h2>
+        <p class="hint">支持主讲、助教、学生进入实时与极速课堂、进课自动加载课件、本地微课录制上传，也包含云学堂模块化 SDK 桌面独立窗口。在仓库根目录执行以下命令：</p>
+        <div class="panel">
+            <pre><code>npm run electron:install     # 首次安装桌面依赖
+
+npm run electron             # 启动模式选择页（可在界面内自由切换全部桌面示例）
+npm run electron:live        # 直达 Electron 课堂 SDK：实时/极速课堂（主讲、助教、学生）
+npm run electron:lesson      # 直达 Electron 课堂 SDK：本地微课录制与上传
+npm run electron:client      # 直达云学堂模块化 SDK：作业、课堂列表、资料中心独立窗口</code></pre>
+        </div>
+    </section>
+
+    <section>
+        <h2>云学堂模块化 SDK <span class="badge">Token 鉴权</span></h2>
+        <p class="hint">按需选用：由业务服务端签发用户访问 Token，整体嵌入作业、课堂列表和资料中心（支持老师、助教、学生），无需拼接课堂 query。</p>
+        <div class="cards">
+            <a class="card" href="client-sdk/index.html">
+                <strong>云学堂模块化 SDK · Web 内嵌</strong>
+                <span>在浏览器页面中嵌入作业、课堂列表和资料中心（Electron 桌面独立窗口见上方桌面示例）</span>
+            </a>
+        </div>
+    </section>
+
+    <section>
+        <h2>云录制与转视频配套页 <span class="badge">服务端自动访问</span></h2>
+        <p class="hint">以下页面须部署到您的 HTTPS 站点，供伯索录制或转码服务携带 ID 自动访问，普通浏览器体验无需手动打开。</p>
+        <div class="cards">
+            <a class="card" href="cloud-recorder/cloud-recorder.html">
+                <strong>实时课堂云录制</strong>
+                <span>供伯索云录制服务携带 meetingId 访问，自动获取录制签名并进入课堂</span>
+            </a>
+            <a class="card" href="player-recorder/player-recorder.html">
+                <strong>历史课堂转 MP4</strong>
+                <span>供伯索转视频服务携带 recordId 访问；历史课堂含自有存储预解析课件时须传入 recordUrl</span>
+            </a>
+        </div>
+    </section>
 </main>
 </body>
 </html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>伯索 Electron SDK 示例 · 模式选择</title>
+    <link rel="stylesheet" href="../common/demo.css">
+</head>
+<body>
+<main class="wrap">
+    <header class="mast">
+        <strong>伯索开放平台</strong>
+        <span id="version"></span>
+    </header>
+    <h1>伯索 Electron SDK 示例</h1>
+    <p class="intro">请选择要体验的桌面端接入模式。可在「Electron 课堂 SDK」与「云学堂模块化 SDK」之间随时切换。</p>
+
+    <section>
+        <h2>课堂引擎 SDK <span class="badge">签名 query / 本地微课</span></h2>
+        <p class="hint">单点集成实时课堂、极速课堂与微课录制，支持主讲、助教、学生全角色。</p>
+        <div class="cards">
+            <button type="button" class="card" data-mode="class">
+                <strong>Electron 课堂 SDK · 实时与极速课堂</strong>
+                <span>支持主讲、助教、学生进入课堂，体验资料中心、板书保存与进课自动加载课件</span>
+            </button>
+            <button type="button" class="card" data-mode="lesson">
+                <strong>Electron 课堂 SDK · 本地微课录制</strong>
+                <span>无需课堂 query，支持新建微课、本地草稿续录与制作完成后上传</span>
+            </button>
+        </div>
+    </section>
+
+    <section>
+        <h2>云学堂模块化 SDK <span class="badge">Token 鉴权</span></h2>
+        <p class="hint">使用用户访问 Token 整体嵌入作业、课堂列表和资料中心，各模块以独立窗口运行。</p>
+        <div class="cards">
+            <button type="button" class="card" data-mode="client-sdk">
+                <strong>云学堂模块化 SDK · 独立窗口</strong>
+                <span>打开作业、课堂列表与资料中心独立窗口，演示窗口聚焦、关闭拦截与作业录音转码</span>
+            </button>
+        </div>
+    </section>
+
+    <p id="status" role="status" aria-live="polite"></p>
+    <p class="note">命令行快捷直达：<code>npm run electron:live</code>（实时/极速课堂）、<code>npm run electron:lesson</code>（微课录制）、<code>npm run electron:client</code>（云学堂模块化 SDK）。</p>
+</main>
+<script type="module" src="./render/launcher.js"></script>
+</body>
+</html>

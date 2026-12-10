@@ -1,7 +1,7 @@
 {
     "name": "plaso-electron-sdk-demo",
     "version": "1.0.0",
-    "description": "Electron 课堂SDK 与云学堂模块化SDK 桌面接入示例",
+    "description": "Electron 课堂 SDK 与云学堂模块化 SDK 桌面接入示例",
     "main": "main.js",
     "private": true,
     "scripts": {
@@ -30,13 +30,13 @@
                 "NSMicrophoneUsageDescription": "用于课堂通话和微课录音"
             }
         },
-        "extraMetadata": { "main": "live/electron/main.js" },
+        "extraMetadata": { "main": "electron/main.js" },
         "files": [
             "package.json",
             "!node_modules/@plasosdk/plaso-electron-sdk/lib/agora-v4/**/*",
-            { "from": ".", "to": "live/electron", "filter": ["index.html", "main.js", "client-preload.cjs", "render/**/*"] },
-            { "from": "../../common", "to": "common", "filter": ["**/*"] },
-            { "from": "../../client-sdk", "to": "client-sdk", "filter": ["index.html", "app.js"] }
+            { "from": ".", "to": "electron", "filter": ["index.html", "launcher.html", "main.js", "client-preload.cjs", "render/**/*"] },
+            { "from": "../common", "to": "common", "filter": ["**/*"] },
+            { "from": "../client-sdk", "to": "client-sdk", "filter": ["index.html", "app.js"] }
         ],
         "extraResources": [
             {

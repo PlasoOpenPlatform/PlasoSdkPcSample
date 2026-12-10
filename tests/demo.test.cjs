@@ -85,12 +85,12 @@ async function serveClientSdk(page) {
     }));
 }
 
-test('云学堂模块化SDK 使用同一 Token 切换三个模块，退出后用新容器和新账号重新打开', async t => {
+test('云学堂模块化 SDK 使用同一 Token 切换三个模块，退出后用新容器和新账号重新打开', async t => {
     const { page, go, requests } = await fixture(t);
     await serveClientSdk(page);
     await go('');
-    await page.getByRole('link', { name: /^云学堂模块化SDK/ }).click();
-    await page.getByRole('heading', { name: '云学堂模块化SDK', exact: true }).waitFor();
+    await page.getByRole('link', { name: /^云学堂模块化 SDK/ }).click();
+    await page.getByRole('heading', { name: '云学堂模块化 SDK', exact: true }).waitFor();
     await page.getByLabel('用户访问 Token').fill('fixture-pasted');
     await page.getByRole('button', { name: '使用此账号' }).click();
     for (const [name, type] of [['作业', 'nhomework'], ['课堂列表', 'liveclass'], ['资料中心', 'resources']]) {
@@ -112,7 +112,7 @@ test('云学堂模块化SDK 使用同一 Token 切换三个模块，退出后用
     ]), [false, true, 'fixture-from-backend', 1]);
 });
 
-test('云学堂模块化SDK 取 Token 失败或响应缺失时允许重试', async t => {
+test('云学堂模块化 SDK 取 Token 失败或响应缺失时允许重试', async t => {
     const { page, go, replies } = await fixture(t);
     await serveClientSdk(page);
     await go('client-sdk/index.html');
@@ -175,11 +175,11 @@ test('转视频保持全屏舞台、同步 ready、播放控制、秒级跳转�
     assert.deepEqual(result, { time: 3.25, playing: false, events: ['Ready', 'Start', 'End'], full: true });
 });
 
-test('Web 课堂SDK · 学生上课支持两种接入、角色与模式校验、课堂内上传和插入资源', async t => {
+test('Web 课堂 SDK · 学生上课支持两种接入、角色与模式校验、课堂内上传和插入资源', async t => {
     const { page, go, replies, requests } = await fixture(t);
     await go('');
-    await page.getByRole('link', { name: /^Web 课堂SDK · 学生上课/ }).click();
-    await page.getByRole('heading', { name: 'Web 课堂SDK · 学生上课', exact: true }).waitFor();
+    await page.getByRole('link', { name: /^Web 课堂 SDK · 学生上课/ }).click();
+    await page.getByRole('heading', { name: 'Web 课堂 SDK · 学生上课', exact: true }).waitFor();
     const submit = () => page.click('#launch button');
     await page.fill('[name=query]', query({ role: 'speaker' }));
     await submit();
@@ -227,9 +227,9 @@ test('Web 课堂SDK · 学生上课支持两种接入、角色与模式校验、
     assert.equal(await page.locator('#setup').isVisible(), true);
 });
 
-test('Web 课堂SDK · 监课直达、续签失败与课堂退出', async t => {
+test('Web 课堂 SDK · 监课直达、续签失败与课堂退出', async t => {
     const { page, go, requests, replies } = await fixture(t);
-    await go('monitor/monitor.html?meetingId=M&d_lowLatencyClass=1');
+    await go('web/monitor/monitor.html?meetingId=M&d_lowLatencyClass=1');
     await page.waitForFunction(() => trace.live);
     assert.deepEqual(requests[0].body, { meetingId: 'M', userType: 'monitor', d_lowLatencyClass: 1 });
     assert.equal(await page.evaluate(() => trace.live.callbacks.showResourceCenter), undefined);
@@ -276,10 +276,10 @@ test('回放资源加载可重试，切换记录会销毁旧播放器', async t 
     assert.equal(await page.evaluate(() => new URLSearchParams(trace.players[1].query).get('recordId')), 'second');
 });
 
-test('Electron 课堂SDK 窗口就绪、课件预加载、草稿恢复和关闭前重试上传', async t => {
+test('Electron 课堂 SDK 窗口就绪、课件预加载、草稿恢复和关闭前重试上传', async t => {
     const { page, go, replies } = await fixture(t, { desktop: true });
-    await go('live/electron/index.html');
-    await page.getByRole('heading', { name: 'Electron 课堂SDK', exact: true }).waitFor();
+    await go('electron/index.html');
+    await page.getByRole('heading', { name: 'Electron 课堂 SDK', exact: true }).waitFor();
     await page.selectOption('[name=source]', 'backend');
     await page.fill('[name=id]', 'E');
     await page.check('[name=preload]');

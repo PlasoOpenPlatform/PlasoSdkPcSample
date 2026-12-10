@@ -89,8 +89,8 @@ export function mountPlayerPage({ recorder = false } = {}) {
         };
 
         try {
-            if (input.fromBackend && !input.id) throw new Error('缺少回放 ID（recordId）');
-            report('正在加载回放…');
+            if (input.fromBackend && !input.id) throw new Error('请输入回放 ID（recordId）');
+            report('正在加载历史课堂回放…');
             const raw = input.fromBackend ? await getPlayerQuery(input.id) : input.query;
             const query = signedQuery(raw, { player: true, id: input.fromBackend ? input.id : undefined });
             if (active !== session) return;
@@ -132,11 +132,11 @@ export function mountPlayerPage({ recorder = false } = {}) {
         }
     }
     if (form) form.onsubmit = event => { event.preventDefault(); start(); };
-    if (leave) leave.onclick = () => { close(); status('可载入另一条回放'); };
+    if (leave) leave.onclick = () => { close(); status('已关闭当前回放，可加载其他历史课堂。'); };
     if (retry) { retry.hidden = !recordId; retry.onclick = start; }
     window.addEventListener('resize', () => active?.player?.resize());
     window.addEventListener('pagehide', close);
     window.addEventListener('pageshow', event => { if (event.persisted && recordId) start(); });
     if (recordId) start();
-    else if (recorder) status('等待转码请求：访问地址需包含 recordId。');
+    else if (recorder) status('等待转视频服务访问：请求地址须包含 recordId 参数（例如 ?recordId=record-001）。');
 }

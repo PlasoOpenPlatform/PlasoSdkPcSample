@@ -3,17 +3,30 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>云录制 · 伯索 SDK 示例</title>
+    <title>实时课堂云录制 · 伯索 PC SDK 示例</title>
     <link rel="stylesheet" href="../common/demo.css">
 </head>
 <body class="machine">
 <main>
-    <section id="setup" class="wrap"><a class="back" href="../index.html">← 示例首页</a><h1>云录制</h1><p class="intro">将此页部署到录制服务可访问的 HTTPS 地址，与伯索确认地址配置和录制请求的鉴权方式。</p>
-        <div class="panel"><h2>调用方式</h2><pre><code>cloud-recorder/cloud-recorder.html?meetingId=业务ID</code></pre>
-        <p>在 <code>common/mock.js</code> 配置业务后端。录制程序带 meetingId 访问后，页面自动取签并启动。</p>
-        <button id="retry" type="button" hidden>重新加载</button></div>
+    <section id="setup" class="wrap">
+        <header class="mast">
+            <strong>伯索开放平台</strong>
+            <nav class="mast-links">
+                <a class="back" href="../index.html">← 返回示例首页</a>
+                <a href="https://open.plaso.cn/doc-9691777" target="_blank" rel="noreferrer">服务端协议文档 ↗</a>
+            </nav>
+        </header>
+        <h1>实时课堂云录制页</h1>
+        <p class="intro">本页面供伯索云录制服务自动访问，普通用户无需直接打开。请将本页部署到录制服务可访问的 HTTPS 站点，并与伯索确认页面地址及鉴权方式。</p>
+        <div class="panel">
+            <h2>服务访问地址格式</h2>
+            <pre><code>https://您的域名/cloud-recorder/cloud-recorder.html?meetingId=课堂ID</code></pre>
+            <p>请先在 <code>common/mock.js</code> 中配置业务后端接口 <code>cloud-recorder/query</code>。伯索录制服务携带 <code>meetingId</code> 访问本页后，页面会自动获取授权进课签名并加载实时课堂。</p>
+            <button id="retry" type="button" hidden>重新加载</button>
+        </div>
     </section>
-    <p id="status" role="status" aria-live="polite"></p><div id="stage" class="stage" hidden></div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div id="stage" class="stage" hidden></div>
 </main>
 <script type="module" src="./cloud-recorder.js"></script>
 </body>
